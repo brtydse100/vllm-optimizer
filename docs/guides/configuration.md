@@ -40,6 +40,9 @@ See [native configuration and LMCache](../reference/yaml/full-example-server.md#
 Unknown vLLM flags are allowed so new upstream options remain usable.
 Hyphens and underscores identify the same flag; defining both spellings in
 one section is rejected. Tuned settings override fixed aliases.
+In a dotted flag such as `attention-config.indexer_kv_dtype: fp8`, only the
+part before the dot is normalized; the field after it is passed exactly as
+written, because vLLM matches config fields by their exact name.
 Environment names are case-sensitive.
 
 ### Settings changed in vLLM 0.34 and 0.35

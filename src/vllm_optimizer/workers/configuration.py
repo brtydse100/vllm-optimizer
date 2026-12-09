@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from vllm_optimizer.config.arguments import canonical_argument_name as _argument_name
+from vllm_optimizer.config.arguments import normalized_arguments as _normalized_arguments
 from vllm_optimizer.config.models import VTuneConfig
 from vllm_optimizer.config.runtime import logging_level, model_path, server_port
 from vllm_optimizer.domain.results import Failure, WorkerResult
@@ -122,27 +124,6 @@ def _render_argument(name: str, value: object) -> list[str]:
     if isinstance(value, Mapping):
         raise ValueError(f"Argument '{name}' must be a scalar or list")
     return [flag, str(value)]
-
-
-def _normalized_arguments(values: Mapping[str, object], label: str) -> dict[str, object]:
-    normalized: dict[str, object] = {}
-    sources: dict[str, str] = {}
-    for raw_name, value in values.items():
-        name = _argument_name(raw_name)
-        if name in normalized:
-            raise ValueError(f"{label} contains duplicate aliases for '{name}': '{sources[name]}' and '{raw_name}'")
-        normalized[name] = value
-        sources[name] = raw_name
-    return normalized
-
-
-def _argument_name(name: object) -> str:
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("vLLM argument names must be non-empty strings")
-    normalized = name.removeprefix("--").replace("_", "-")
-    if not normalized:
-        raise ValueError("vLLM argument names must be non-empty strings")
-    return normalized
 
 
 def _string_environment(values: Mapping[str, object]) -> dict[str, str]:

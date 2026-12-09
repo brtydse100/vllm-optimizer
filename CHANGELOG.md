@@ -1,5 +1,18 @@
 # Release notes
 
+## v0.1.0a25 — Dotted server arguments
+
+- Keep the field name of dotted server arguments as written, for example
+  `attention-config.indexer_kv_dtype` from the Qwen4 recipe. Only the flag
+  before the dot is normalized; vLLM 0.35 rejected the hyphenated field the
+  optimizer used to send.
+- Bump package/runtime versions from `0.1.0a24` to `0.1.0a25`; the release
+  attaches a wheel, source archive, and SBOM. After publication, install with
+  `pip install "vllm-optimizer==0.1.0a25"` or
+  `pip install "vllm-optimizer[runtime]==0.1.0a25"` on Linux/WSL.
+
+See [release details](docs/project/releases/v0.1.0a25.md).
+
 ## v0.1.0a24 — vLLM 0.35
 
 - Move the runtime extra to vLLM 0.35.x (`>=0.35,<0.36`).
