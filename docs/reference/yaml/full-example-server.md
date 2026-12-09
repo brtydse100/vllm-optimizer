@@ -14,7 +14,7 @@ server:
   port: 8000
   tensor-parallel-size: 4
   dtype: bfloat16
-  gpu-memory-utilization: 0.90
+  # gpu-memory-utilization: 0.90  # vLLM >=0.34 defaults to 1.0; set it only on a shared GPU.
   max-model-len: 32768
   enforce-eager: false          # false emits --no-enforce-eager; null omits it.
   enable-prefix-caching: true   # true emits a presence-only flag.

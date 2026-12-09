@@ -31,6 +31,7 @@ from vllm_optimizer.config.runtime import (
     positive,
     server_port,
 )
+from vllm_optimizer.config.vllm_settings import validate_vllm_settings
 from vllm_optimizer.execution.slots import WorkerSlot, worker_slots
 from vllm_optimizer.measurement import validate_drift_threshold
 from vllm_optimizer.reporting.llm_summary import settings as llm_settings
@@ -87,6 +88,7 @@ def _validate(config: VTuneConfig, selected_trials: Sequence[TrialParameters] | 
     port = server_port(config)
     has_baseline = baseline_enabled(config)
     llm_settings(config)
+    validate_vllm_settings(config)
     max_attempts(config)
     duration(config.timeouts, "startup", 900)
     positive(config.execution, "shutdown_grace", 15)
