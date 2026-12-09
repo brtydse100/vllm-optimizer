@@ -82,6 +82,7 @@ nav:
       - Contributing: project/contributing.md
       - Release checklist: project/release-checklist.md
   - Release notes:
+      - v0.1.0a25: project/releases/v0.1.0a25.md
       - v0.1.0a24: project/releases/v0.1.0a24.md
       - v0.1.0a23: project/releases/v0.1.0a23.md
       - v0.1.0a22: project/releases/v0.1.0a22.md
