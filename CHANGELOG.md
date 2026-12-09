@@ -1,5 +1,16 @@
 # Release notes
 
+## v0.1.0a23 — GuideLLM 0.9
+
+- Allow GuideLLM 0.9.x in the runtime extra (`>=0.8.1,<0.10`); a fresh
+  runtime install now gets GuideLLM 0.9.0 with vLLM 0.32.
+- Bump package/runtime versions from `0.1.0a22` to `0.1.0a23`; the release
+  attaches a wheel, source archive, and SBOM. After publication, install with
+  `pip install "vllm-optimizer==0.1.0a23"` or
+  `pip install "vllm-optimizer[runtime]==0.1.0a23"` on Linux/WSL.
+
+See [release details](docs/project/releases/v0.1.0a23.md).
+
 ## v0.1.0a22 — Python 3.14, vLLM 0.32, and selectable objectives
 
 - Update the runtime extra to vLLM 0.32.x and GuideLLM 0.8.1 or later below 0.9.

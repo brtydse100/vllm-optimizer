@@ -5,9 +5,9 @@ with NVIDIA GPUs. This page records dated evidence rather than promising that
 every vLLM/CUDA combination works.
 
 The runtime extra targets stable vLLM **0.32.x** (`>=0.32,<0.33`) and GuideLLM
-`>=0.8.1,<0.9`. See the
+`>=0.8.1,<0.10` (0.9.x is current). See the
 [vLLM release notes](https://github.com/vllm-project/vllm/releases/tag/v0.32.0)
-and [GuideLLM release notes](https://github.com/vllm-project/guidellm/releases/tag/v0.8.1).
+and [GuideLLM release notes](https://github.com/vllm-project/guidellm/releases/tag/v0.9.0).
 This runtime pair passed the RTX 3080/WSL2 backend check recorded below;
 earlier rows retain their tested versions.
 Install the current checkout on Linux with `pip install -e '.[runtime]'`.
@@ -31,6 +31,7 @@ available in this workspace. They remain explicitly unvalidated:
 | 2026-10-04 | RTX 3080 | 1 | WSL2 temperature smoke | 616.92 / CUDA 13.0 | 3.12.3 | 0.30.0 / 0.7.4 | local OPT-125M | Passed: default zero, explicit zero, nonzero startup warnings, 6/6 vLLM and 4/4 GuideLLM requests, JSON/CSV/HTML, clean shutdown |
 | 2026-11-17 | RTX 3080 | 1 | WSL2 runtime upgrade | 621.01 / CUDA 13.0 | 3.12.3 | 0.32.0 / 0.8.1 | local OPT-125M FP16 | Passed: 64/64 requests on the selected configuration per backend, temperature 0, P99 TTFT target, JSON/CSV/HTML, offline report/reclassification/retry planning, clean shutdown; short-context compatibility check |
 | 2026-12-09 | RTX 3080 | 1 | WSL2 Python 3.14 runtime | 621.01 / CUDA 13.0 | 3.14.3 | 0.32.0 / 0.8.1 | local OPT-125M FP16 | Passed: vLLM Bench Serve and GuideLLM, 2/2 trials per backend, 32/32 requests on the selected configuration per backend, JSON/CSV/HTML, clean shutdown |
+| 2026-12-09 | RTX 3080 | 1 | WSL2 GuideLLM 0.9 runtime | 621.01 / CUDA 13.0 | 3.14.3 | 0.32.0 / 0.9.0 | local OPT-125M FP16 | Passed: vLLM Bench Serve and GuideLLM, 2/2 trials per backend, 32/32 requests on the selected configuration per backend, JSON/CSV/HTML, clean shutdown |
 
 The RTX 3080 rows are environment diagnostics, not supported native-Linux
 validation. The September 1 attempt produced no accepted benchmark result;
