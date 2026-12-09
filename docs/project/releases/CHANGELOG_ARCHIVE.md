@@ -3,6 +3,7 @@
 Release notes follow the LiteGate layout: artifacts, changes, detailed notes,
 a full changelog, and contributors.
 
+- [v0.1.0a22](./v0.1.0a22.md)
 - [v0.1.0a21](./v0.1.0a21.md)
 - [v0.1.0a20](./v0.1.0a20.md)
 - [v0.1.0a19](./v0.1.0a19.md)

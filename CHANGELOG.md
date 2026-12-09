@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## v0.1.0a22 — Python 3.14, vLLM 0.32, and selectable objectives
 
 - Update the runtime extra to vLLM 0.32.x and GuideLLM 0.8.1 or later below 0.9.
 - Support Python 3.13 and 3.14 (now 3.11–3.14), matching vLLM 0.32 and newer
@@ -9,6 +9,12 @@
   maximize a throughput metric, with manual `tune` spaces. Ranking, finalist
   selection, reports, retries, and reclassification follow its direction.
 - Stored workload metrics now include every backend-reported latency percentile.
+- Bump package/runtime versions from `0.1.0a21` to `0.1.0a22`; the release
+  attaches a wheel, source archive, and SBOM. After publication, install with
+  `pip install "vllm-optimizer==0.1.0a22"` or
+  `pip install "vllm-optimizer[runtime]==0.1.0a22"` on Linux/WSL.
+
+See [release details](docs/project/releases/v0.1.0a22.md).
 
 ## v0.1.0a21 — Performance targets and simpler guides
 
