@@ -49,19 +49,19 @@ used by the reproducibility procedure. Workload arguments are passed through,
 so consult the documentation for the installed engine version when adopting
 newer options.
 
-The published WSL2 experiments used these environment workarounds:
+The WSL2 experiments use this environment workaround:
 
 ```yaml
 env:
-  VLLM_USE_V2_MODEL_RUNNER: "0"   # vLLM 0.33 and older only
   VLLM_USE_FLASHINFER_SAMPLER: "0"
 ```
 
-The first disabled a runner that required unavailable unified virtual
-addressing. vLLM 0.34 removed the old runner and refuses this setting, and the
-current runner works on WSL2, so delete it; vLLM Optimizer rejects it before
-starting a server. The second avoids a sampler requiring a local CUDA compiler
-and still applies. Native Linux systems may not need it. See
+It avoids a sampler requiring a local CUDA compiler. Native Linux systems may
+not need it. Experiments on vLLM 0.33 and older also set
+`VLLM_USE_V2_MODEL_RUNNER: "0"` to disable a runner that required unavailable
+unified virtual addressing. vLLM 0.34 removed the old runner and refuses this
+setting, and the current runner works on WSL2, so delete it; vLLM Optimizer
+rejects it before starting a server. See
 [settings changed in vLLM 0.34 and 0.35](../guides/configuration.md#settings-changed-in-vllm-034-and-035).
 
 ## CUDA compatibility
