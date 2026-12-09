@@ -2,7 +2,7 @@
 
 ## Reproducible software validation
 
-Use Python 3.11 or 3.12. This command runs the complete software gate in fresh
+Use Python 3.11–3.14. This command runs the complete software gate in fresh
 isolated environments: source tests, coverage, lint, types, docs, audit,
 package checks, and clean-wheel tests. A global package cannot affect it:
 
@@ -11,7 +11,7 @@ package checks, and clean-wheel tests. A global package cannot affect it:
 ```
 
 Python 3.12 is the designated deterministic coverage-gate version. CI runs
-behavioral and clean-wheel tests on both Python 3.11 and 3.12.
+behavioral and clean-wheel tests on Python 3.11, 3.12, 3.13, and 3.14.
 
 Maintainers also run the external sibling `vTune-private-tests` suite. Hardware
 validation is a separate deferred release gate.
@@ -28,7 +28,7 @@ accepted changes after the required package and documentation checks pass.
 Configuration/report development also works on Windows; POSIX process tests
 require Linux or WSL. Install documentation dependencies before the docs check.
 
-Requirements are Python 3.11 or 3.12 and—only for real benchmark runs—a Linux or WSL host with an
+Requirements are Python 3.11–3.14 and—only for real benchmark runs—a Linux or WSL host with an
 NVIDIA GPU and working `vllm` and `guidellm` commands.
 
 ```bash

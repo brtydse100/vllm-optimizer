@@ -35,7 +35,7 @@ Contributors can start with [architecture](project/ARCHITECTURE.md) and
 [contributing](project/contributing.md).
 
 !!! note "Alpha software"
-    Execution needs Python 3.11–3.12, Linux/WSL, an NVIDIA GPU, and an existing
+    Execution needs Python 3.11–3.14, Linux/WSL, an NVIDIA GPU, and an existing
     local model. Native Windows supports configuration and result inspection.
     Check [dated compatibility evidence](reference/compatibility.md) for your
     setup; additional GPU/topology validation remains pending.

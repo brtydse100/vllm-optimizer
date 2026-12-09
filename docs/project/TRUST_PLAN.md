@@ -21,7 +21,7 @@ available; native-Linux L40/H100 and multi-GPU validation remain pending.
 - Conventionally named credentials are recursively redacted from terminal output, manifests,
   run results, CSV, and HTML. Arbitrary values and raw backend files are not guaranteed secret-free.
 - CI owns Ruff, formatting, type, coverage, strict documentation, wheel installation, dependency
-  audit, SBOM, package metadata, and tag/version gates on Python 3.11 and 3.12.
+  audit, SBOM, package metadata, and tag/version gates on Python 3.11–3.14.
 
 ## Hardware validation pending
 

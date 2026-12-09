@@ -2,7 +2,7 @@
 
 A release is ready only after all of these checks have recorded artifacts:
 
-- Required public package CI passes on Python 3.11 and 3.12, including the
+- Required public package CI passes on Python 3.11–3.14, including the
   behavioral tests and clean wheel checks.
 - Repository and risk-focused coverage thresholds pass on the designated
   Python 3.12 coverage job; Python 3.11 still runs the complete test suite.

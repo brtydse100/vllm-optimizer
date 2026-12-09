@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Update the runtime extra to vLLM 0.32.x and GuideLLM 0.8.1 or later below 0.9.
+- Support Python 3.13 and 3.14 (now 3.11–3.14), matching vLLM 0.32 and newer
+  vLLM images that ship Python 3.14. CI tests every supported version.
 - Add `optimization.objective` to minimize a latency mean or percentile, or
   maximize a throughput metric, with manual `tune` spaces. Ranking, finalist
   selection, reports, retries, and reclassification follow its direction.

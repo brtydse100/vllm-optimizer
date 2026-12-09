@@ -8,7 +8,7 @@ YAML; `vllm-opt` runs the benchmarks and reports the best observed settings.
 **[PyPI](https://pypi.org/project/vllm-optimizer/)**
 
 This is independent community alpha software, not affiliated with vLLM.
-Execution needs Python 3.11–3.12, Linux/WSL, an NVIDIA GPU, and a local model.
+Execution needs Python 3.11–3.14, Linux/WSL, an NVIDIA GPU, and a local model.
 Native Linux, L40/H100, tensor-parallel, and multi-GPU evidence remain
 **hardware validation pending**. See the [compatibility matrix](docs/reference/compatibility.md).
 
