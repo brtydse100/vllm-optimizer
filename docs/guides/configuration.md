@@ -23,7 +23,6 @@ Other `server` entries become fixed vLLM flags. Use `tune` for values to vary:
 ```yaml
 server:
   model: /models/qwen
-  gpu-memory-utilization: 0.8
   enforce-eager: true
 tune:
   max-num-seqs:
@@ -42,6 +41,26 @@ Unknown vLLM flags are allowed so new upstream options remain usable.
 Hyphens and underscores identify the same flag; defining both spellings in
 one section is rejected. Tuned settings override fixed aliases.
 Environment names are case-sensitive.
+
+### Settings changed in vLLM 0.34 and 0.35
+
+vLLM Optimizer checks for these before any server starts and names the fix:
+
+| Setting | What changed | What to do |
+| --- | --- | --- |
+| `VLLM_USE_V2_MODEL_RUNNER: "0"` | Model Runner V1 was removed in 0.34; any value other than `"1"` stops vLLM at startup | Delete it. WSL2 no longer needs this workaround. |
+| `disable-cascade-attn`, `mamba-cache-mode` | Removed in 0.35 | Delete them. |
+| `log-config-file` | Removed in 0.35 | Set `VLLM_LOGGING_CONFIG_PATH` under `env`. |
+| `VLLM_MARLIN_INPUT_DTYPE` | Removed in 0.34 | Use `--quantization humming` with `VLLM_HUMMING_INPUT_QUANT_CONFIG`. |
+
+Two defaults also changed. Neither breaks a configuration, but both affect results:
+
+- `gpu-memory-utilization` now defaults to `1.0`, with an extensible KV cache
+  that is sized from the memory free after warmup. Leave it unset unless the GPU
+  is shared with other processes. Values from 0.8 to 1.0 that hold back 1 GiB or
+  more log a warning.
+- `block-size` now defaults to `64` (was `16`). Set it, or tune
+  `block-size: {values: [16, 64]}`, when comparing with results from older vLLM.
 
 ### Fixed value rendering
 

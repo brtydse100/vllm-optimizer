@@ -1,5 +1,23 @@
 # Release notes
 
+## v0.1.0a24 — vLLM 0.35
+
+- Move the runtime extra to vLLM 0.35.x (`>=0.35,<0.36`).
+- Reject vLLM settings that 0.34 and 0.35 removed before any server starts,
+  naming the replacement: `VLLM_USE_V2_MODEL_RUNNER` values other than `"1"`,
+  `disable-cascade-attn`, `mamba-cache-mode`, `log-config-file`, and
+  `VLLM_MARLIN_INPUT_DTYPE`.
+- Drop the WSL2 `VLLM_USE_V2_MODEL_RUNNER` workaround from the GPU smoke
+  config and docs, and stop setting `gpu-memory-utilization` in examples now
+  that vLLM sizes an extensible KV cache by default.
+- Document the new vLLM `gpu-memory-utilization` and `block-size` defaults.
+- Bump package/runtime versions from `0.1.0a23` to `0.1.0a24`; the release
+  attaches a wheel, source archive, and SBOM. After publication, install with
+  `pip install "vllm-optimizer==0.1.0a24"` or
+  `pip install "vllm-optimizer[runtime]==0.1.0a24"` on Linux/WSL.
+
+See [release details](docs/project/releases/v0.1.0a24.md).
+
 ## v0.1.0a23 — GuideLLM 0.9
 
 - Allow GuideLLM 0.9.x in the runtime extra (`>=0.8.1,<0.10`); a fresh

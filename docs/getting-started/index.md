@@ -35,7 +35,6 @@ experiment:
   name: first-run
 server:
   model: /models/opt-125m
-  gpu-memory-utilization: 0.8
 tune:
   max-num-seqs:
     values: [8, 16]

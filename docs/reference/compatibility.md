@@ -4,9 +4,9 @@ vLLM Optimizer targets Python 3.11–3.14 and native Linux experiment hosts
 with NVIDIA GPUs. This page records dated evidence rather than promising that
 every vLLM/CUDA combination works.
 
-The runtime extra targets stable vLLM **0.32.x** (`>=0.32,<0.33`) and GuideLLM
+The runtime extra targets stable vLLM **0.35.x** (`>=0.35,<0.36`) and GuideLLM
 `>=0.8.1,<0.10` (0.9.x is current). See the
-[vLLM release notes](https://github.com/vllm-project/vllm/releases/tag/v0.32.0)
+[vLLM release notes](https://github.com/vllm-project/vllm/releases/tag/v0.35.0)
 and [GuideLLM release notes](https://github.com/vllm-project/guidellm/releases/tag/v0.9.0).
 This runtime pair passed the RTX 3080/WSL2 backend check recorded below;
 earlier rows retain their tested versions.
@@ -32,6 +32,7 @@ available in this workspace. They remain explicitly unvalidated:
 | 2026-11-17 | RTX 3080 | 1 | WSL2 runtime upgrade | 621.01 / CUDA 13.0 | 3.12.3 | 0.32.0 / 0.8.1 | local OPT-125M FP16 | Passed: 64/64 requests on the selected configuration per backend, temperature 0, P99 TTFT target, JSON/CSV/HTML, offline report/reclassification/retry planning, clean shutdown; short-context compatibility check |
 | 2026-12-09 | RTX 3080 | 1 | WSL2 Python 3.14 runtime | 621.01 / CUDA 13.0 | 3.14.3 | 0.32.0 / 0.8.1 | local OPT-125M FP16 | Passed: vLLM Bench Serve and GuideLLM, 2/2 trials per backend, 32/32 requests on the selected configuration per backend, JSON/CSV/HTML, clean shutdown |
 | 2026-12-09 | RTX 3080 | 1 | WSL2 GuideLLM 0.9 runtime | 621.01 / CUDA 13.0 | 3.14.3 | 0.32.0 / 0.9.0 | local OPT-125M FP16 | Passed: vLLM Bench Serve and GuideLLM, 2/2 trials per backend, 32/32 requests on the selected configuration per backend, JSON/CSV/HTML, clean shutdown |
+| 2026-12-09 | RTX 3080 | 1 | WSL2 vLLM 0.35 runtime | 621.01 / CUDA 13.0 | 3.14.3 | 0.35.0 / 0.9.0 | local OPT-125M FP16 | Passed: CI smoke, vLLM Bench Serve and GuideLLM, 2/2 trials per backend, 32/32 requests on the selected configuration per backend, default gpu-memory-utilization with block-size 16/64, JSON/CSV/HTML, clean shutdown; VLLM_USE_V2_MODEL_RUNNER=0 rejected before server start |
 
 The RTX 3080 rows are environment diagnostics, not supported native-Linux
 validation. The September 1 attempt produced no accepted benchmark result;
@@ -52,13 +53,16 @@ The published WSL2 experiments used these environment workarounds:
 
 ```yaml
 env:
-  VLLM_USE_V2_MODEL_RUNNER: "0"
+  VLLM_USE_V2_MODEL_RUNNER: "0"   # vLLM 0.33 and older only
   VLLM_USE_FLASHINFER_SAMPLER: "0"
 ```
 
-The first disables a runner that required unavailable unified virtual
-addressing; the second avoids a sampler requiring a local CUDA compiler.
-Native Linux systems may not need either setting.
+The first disabled a runner that required unavailable unified virtual
+addressing. vLLM 0.34 removed the old runner and refuses this setting, and the
+current runner works on WSL2, so delete it; vLLM Optimizer rejects it before
+starting a server. The second avoids a sampler requiring a local CUDA compiler
+and still applies. Native Linux systems may not need it. See
+[settings changed in vLLM 0.34 and 0.35](../guides/configuration.md#settings-changed-in-vllm-034-and-035).
 
 ## CUDA compatibility
 
