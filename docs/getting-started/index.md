@@ -9,7 +9,7 @@ use realistic workloads and repeat evidence before production decisions.
 
 ## 1. Install
 
-Create and activate an isolated Python 3.11 or 3.12 environment:
+Create and activate an isolated Python 3.11–3.14 environment:
 
 ```bash
 python3 -m venv .venv
