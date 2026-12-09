@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- Keep the field name of dotted server arguments as written, for example
+  `attention-config.indexer_kv_dtype` from the Qwen4 recipe. Only the flag
+  before the dot is normalized; vLLM 0.35 rejected the hyphenated field the
+  optimizer used to send.
+
 ## v0.1.0a24 — vLLM 0.35
 
 - Move the runtime extra to vLLM 0.35.x (`>=0.35,<0.36`).

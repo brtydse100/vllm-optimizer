@@ -64,3 +64,30 @@ def test_vllm_benchmark_list_argument_keeps_all_values(tmp_path: Path) -> None:
 
     assert argv.count("--served-model-name") == 1
     assert argv[index : index + 3] == ("--served-model-name", "first", "second")
+
+
+@pytest.mark.parametrize(
+    "name",
+    ("attention-config.indexer_kv_dtype", "attention_config.indexer_kv_dtype", "--attention-config.indexer_kv_dtype"),
+)
+def test_dotted_server_argument_keeps_its_config_field(name: str) -> None:
+    argv = build_process_spec(_config({name: "fp8"})).argv
+
+    assert argv[argv.index("--attention-config.indexer_kv_dtype") + 1] == "fp8"
+    assert "--attention-config.indexer-kv-dtype" not in argv
+
+
+def test_tuned_dotted_argument_overrides_fixed_alias_once() -> None:
+    config = _config(
+        {"attention_config.indexer_kv_dtype": "auto"}, {"attention-config.indexer_kv_dtype": {"values": ["fp8"]}}
+    )
+
+    argv = build_process_spec(config, {"attention-config.indexer_kv_dtype": "fp8"}).argv
+
+    assert argv.count("--attention-config.indexer_kv_dtype") == 1
+    assert argv[argv.index("--attention-config.indexer_kv_dtype") + 1] == "fp8"
+
+
+def test_dotted_argument_without_field_is_rejected() -> None:
+    with pytest.raises(ValueError, match="empty field after the dot"):
+        build_process_spec(_config({"attention-config.": "fp8"}))

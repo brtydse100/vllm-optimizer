@@ -4,13 +4,19 @@ from collections.abc import Mapping
 
 
 def canonical_argument_name(name: object) -> str:
-    """Strip an optional CLI prefix and normalize underscores to hyphens."""
+    """Strip an optional CLI prefix and normalize underscores to hyphens in the option name.
+
+    A dotted sub-key such as ``attention-config.indexer_kv_dtype`` names a config field, which vLLM matches
+    exactly, so only the part before the first dot is normalized.
+    """
     if not isinstance(name, str) or not name.strip():
         raise ValueError("vLLM argument names must be non-empty strings")
-    normalized = name.removeprefix("--").replace("_", "-")
-    if not normalized:
+    root, dot, field = name.removeprefix("--").partition(".")
+    if not root:
         raise ValueError("vLLM argument names must be non-empty strings")
-    return normalized
+    if dot and not field:
+        raise ValueError(f"vLLM argument name '{name}' has an empty field after the dot")
+    return root.replace("_", "-") + dot + field
 
 
 def normalized_arguments(values: Mapping[str, object], label: str) -> dict[str, object]:
