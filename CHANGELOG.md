@@ -44,6 +44,8 @@ See [release details](docs/project/releases/v0.1.0a23.md).
 
 ## v0.1.0a22 — Python 3.14, vLLM 0.32, and selectable objectives
 
+- Add experimental `optimization.mode: auto`: a bounded serving-parameter
+  search over generated or custom workloads with calibrated concurrency.
 - Update the runtime extra to vLLM 0.32.x and GuideLLM 0.8.1 or later below 0.9.
 - Support Python 3.13 and 3.14 (now 3.11–3.14), matching vLLM 0.32 and newer
   vLLM images that ship Python 3.14. CI tests every supported version.
