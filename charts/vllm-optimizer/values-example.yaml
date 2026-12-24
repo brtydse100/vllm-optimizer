@@ -12,6 +12,7 @@ results:
   persistentVolumeClaim: {claimName: example-results}
 
 gpuType: NVIDIA-H100-80GB-HBM3
+queue: example-queue
 
 experiment: |
   experiment:

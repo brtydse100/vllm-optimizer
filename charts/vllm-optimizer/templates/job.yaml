@@ -6,6 +6,9 @@ kind: Job
 metadata:
   # Jobs are immutable, so every upgrade replaces the previous revision's Job.
   name: {{ .Release.Name }}-{{ .Release.Revision }}
+  {{- with .Values.queue }}
+  labels: {kueue.x-k8s.io/queue-name: {{ quote . }}}
+  {{- end }}
 spec:
   backoffLimit: 0
   template:

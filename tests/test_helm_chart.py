@@ -83,6 +83,12 @@ def test_cache_volumes_are_only_created_for_the_model_cache(tmp_path: Path) -> N
     assert "/tmp/model" not in _pod(rendered)["containers"][0]["command"][2]
 
 
+def test_kueue_queue_label_is_optional(tmp_path: Path) -> None:
+    assert "labels" not in _render(tmp_path)["Job"]["metadata"]
+    metadata = _render(tmp_path, "queue: gpu-queue\n")["Job"]["metadata"]
+    assert metadata["labels"] == {"kueue.x-k8s.io/queue-name": "gpu-queue"}
+
+
 def test_gpu_type_is_combined_with_the_node_selector(tmp_path: Path) -> None:
     pod = _pod(_render(tmp_path, "gpuType: NVIDIA-B200\nnodeSelector: {zone: a}\n"))
     assert pod["nodeSelector"] == {"nvidia.com/gpu.product": "NVIDIA-B200", "zone": "a"}

@@ -26,6 +26,9 @@ results: {}
 # oc get nodes -L nvidia.com/gpu.product
 gpuType: ""
 
+# Kueue LocalQueue name, for OpenShift AI projects managed by Kueue.
+queue: ""
+
 # Complete experiment file, with the vLLM settings under `server` and `tune`.
 # A string, so overriding it replaces it as a whole. Or keep it in its own file:
 # --set-file experiment=experiment.yaml

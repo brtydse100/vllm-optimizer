@@ -105,6 +105,7 @@ path under `/models`.
 | vLLM version | `image` |
 | Private index or secret keys | `env` |
 | GPU node type | `gpuType` |
+| Kueue LocalQueue, if Kueue manages the project | `queue` |
 | GPU count and other placement | `resources`, `nodeSelector`, `tolerations` |
 
 Apply the change with `helm upgrade` and the same options. Each upgrade starts
