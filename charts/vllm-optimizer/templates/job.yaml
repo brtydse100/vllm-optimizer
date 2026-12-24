@@ -1,0 +1,48 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Jobs are immutable, so every upgrade replaces the previous revision's Job.
+  name: {{ .Release.Name }}-{{ .Release.Revision }}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      # A Service named "vllm" would otherwise inject a conflicting VLLM_PORT.
+      enableServiceLinks: false
+      # Reaps orphaned vLLM workers, which would otherwise stall trial shutdown.
+      shareProcessNamespace: true
+      containers:
+        - name: vllm-optimizer
+          image: {{ .Values.image | quote }}
+          command:
+            - /bin/sh
+            - -c
+            - uv pip install --system "$@" && exec vllm-opt --config /config/experiment.yaml
+            - sh
+          args: {{ toJson .Values.packages }}
+          {{- with .Values.env }}
+          env: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /config}
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: results, mountPath: /results}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: config
+          configMap: {name: {{ .Release.Name }}}
+        - name: models
+          {{- toYaml (required "models needs a volume source, e.g. persistentVolumeClaim" .Values.models) | nindent 10 }}
+        - name: results
+          {{- toYaml (required "results needs a volume source, e.g. persistentVolumeClaim" .Values.results) | nindent 10 }}
+        - name: shm
+          emptyDir: {medium: Memory}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}

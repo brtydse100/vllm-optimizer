@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+data:
+  experiment.yaml: |
+    {{- required "experiment is required" .Values.experiment | nindent 4 }}
+  {{- with .Values.vllmConfig }}
+  vllm-config.yaml: |
+    {{- . | nindent 4 }}
+  {{- end }}
