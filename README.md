@@ -70,7 +70,7 @@ are in [compatibility](docs/reference/compatibility.md).
 | Understand confidence and target eligibility | [Reports](docs/guides/reports.md) |
 | Retry, reproduce, or regenerate results | [CLI reference](docs/reference/cli.md) |
 | Run independent trials on separate GPUs | [Parallel trials](docs/guides/parallel-trials.md) |
-| Run on Kubernetes with Helm | [Kubernetes](docs/guides/kubernetes.md) |
+| Run on OpenShift AI or Kubernetes | [Helm chart](docs/guides/kubernetes.md) |
 | Resolve runtime failures | [Troubleshooting](docs/guides/troubleshooting.md) |
 | Find every YAML section | [Complete YAML](docs/reference/yaml/full-example.md) |
 

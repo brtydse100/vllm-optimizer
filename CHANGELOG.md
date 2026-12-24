@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Add a Helm chart that runs an experiment as a Kubernetes Job on a stock vLLM
-  image and installs the optimizer at pod start. GPU validation is pending.
-  See [Kubernetes](docs/guides/kubernetes.md).
+  image and installs the optimizer at pod start. It can select a GPU node type
+  and use the node-local OpenShift AI model cache. GPU validation is pending.
+  See [the guide](docs/guides/kubernetes.md).
 
 ## v0.1.0a25 — Dotted server arguments
 

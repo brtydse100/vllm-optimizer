@@ -5,13 +5,13 @@ packages:
   - vllm-optimizer==0.1.0a25
   - guidellm>=0.8.1,<0.10
 
-models:
-  persistentVolumeClaim: {claimName: example-models}
+# Must match the sourceModelUri of an existing LocalModelCache.
+modelCache:
+  uri: hf://Qwen/Qwen3-0.6B
 results:
   persistentVolumeClaim: {claimName: example-results}
 
-modelCache:
-  - Qwen/Qwen3-0.6B
+gpuType: NVIDIA-H100-80GB-HBM3
 
 experiment: |
   experiment:
@@ -19,7 +19,7 @@ experiment: |
     output_dir: /results
     seed: 42
   server:
-    model: /models/Qwen/Qwen3-0.6B
+    model: /tmp/model
     max-model-len: 4096
     enable-prefix-caching: true
   tune:
@@ -53,15 +53,13 @@ experiment: |
     benchmark: 20m
 
 env:
-  - name: HF_TOKEN
+  - name: PIP_INDEX_URL
     valueFrom:
-      secretKeyRef: {name: example-hf-token, key: token}
+      secretKeyRef: {name: example-package-index, key: url}
 
 resources:
   limits:
     nvidia.com/gpu: 1
 
-nodeSelector:
-  nvidia.com/gpu.product: NVIDIA-L40
 tolerations:
   - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}

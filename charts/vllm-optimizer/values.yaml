@@ -7,16 +7,24 @@ packages:
   - vllm-optimizer==0.1.0a25
   - guidellm>=0.8.1,<0.10
 
-# Required volume sources, written as in a pod spec.
-models: # mounted at /models, read-only for the experiment
+# Model source: set `modelCache.uri` or `models`.
+# OpenShift AI model cache: the `sourceModelUri` of an existing LocalModelCache,
+# for example hf://Qwen/Qwen3-0.6B. The pod runs on a node that holds the cache
+# and reads it from that node's disk. Set `server.model: /tmp/model`.
+modelCache:
+  uri: ""
+# Or any volume source, written as in a pod spec, mounted read-only at /models.
+models: {}
 #  persistentVolumeClaim: {claimName: models}
-results: # mounted at /results; use {emptyDir: {}} only for throwaway runs
+
+# Required volume source for reports, mounted at /results.
+# Use {emptyDir: {}} only for throwaway runs.
+results: {}
 #  persistentVolumeClaim: {claimName: results}
 
-# Optional Hugging Face models to download into the models volume, for example
-# [Qwen/Qwen3-0.6B]. Later runs reuse the files. In the experiment, set
-# `server.model: /models/Qwen/Qwen3-0.6B`. Gated models need HF_TOKEN in `env`.
-modelCache: []
+# GPU node type: the exact `nvidia.com/gpu.product` node label. List yours with
+# oc get nodes -L nvidia.com/gpu.product
+gpuType: ""
 
 # Complete experiment file, with the vLLM settings under `server` and `tune`.
 # A string, so overriding it replaces it as a whole. Or keep it in its own file:

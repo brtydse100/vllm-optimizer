@@ -1,3 +1,6 @@
+{{- $cache := .Values.modelCache.uri }}
+{{- $nodeSelector := deepCopy .Values.nodeSelector }}
+{{- with .Values.gpuType }}{{ $_ := set $nodeSelector "nvidia.com/gpu.product" . }}{{ end }}
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -13,50 +16,50 @@ spec:
       enableServiceLinks: false
       # Reaps orphaned vLLM workers, which would otherwise stall trial shutdown.
       shareProcessNamespace: true
-      {{- with .Values.modelCache }}
-      initContainers:
-        - name: model-cache
-          image: {{ $.Values.image | quote }}
-          command:
-            - /bin/sh
-            - -c
-            - for model; do hf download "$model" --local-dir "/models/$model" || exit 1; done
-            - sh
-          args: {{ toJson . }}
-          {{- with $.Values.env }}
-          env: {{- toYaml . | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - {name: models, mountPath: /models}
-      {{- end }}
       containers:
         - name: vllm-optimizer
           image: {{ .Values.image | quote }}
           command:
             - /bin/sh
             - -c
-            - uv pip install --system "$@" && exec vllm-opt --config /config/experiment.yaml
+            - |
+              set -e
+              python3 -m pip install --user --no-cache-dir "$@"
+              export PATH="$HOME/.local/bin:$PATH"
+              {{- with $cache }}
+              # KServe names each cached model by a hash of its URI.
+              ln -sfn /model-cache/models/{{ sha256sum . | trunc 16 }} /tmp/model
+              {{- end }}
+              exec vllm-opt --config /config/experiment.yaml
             - sh
           args: {{ toJson .Values.packages }}
-          {{- with .Values.env }}
-          env: {{- toYaml . | nindent 12 }}
-          {{- end }}
+          env:
+            # OpenShift assigns a random user with no home directory or name.
+            - {name: HOME, value: /tmp}
+            - {name: USER, value: vllm}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           resources: {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
             - {name: config, mountPath: /config}
-            - {name: models, mountPath: /models, readOnly: true}
+            - {name: models, mountPath: {{ ternary "/model-cache" "/models" (ne $cache "") }}, readOnly: true}
             - {name: results, mountPath: /results}
             - {name: shm, mountPath: /dev/shm}
       volumes:
         - name: config
           configMap: {name: {{ .Release.Name }}}
         - name: models
-          {{- toYaml (required "models needs a volume source, e.g. persistentVolumeClaim" .Values.models) | nindent 10 }}
+          {{- if $cache }}
+          persistentVolumeClaim: {claimName: {{ .Release.Name }}-model-cache, readOnly: true}
+          {{- else }}
+          {{- toYaml (required "set modelCache.uri or models" (.Values.models | default nil)) | nindent 10 }}
+          {{- end }}
         - name: results
-          {{- toYaml (required "results needs a volume source, e.g. persistentVolumeClaim" .Values.results) | nindent 10 }}
+          {{- toYaml (required "results needs a volume source" (.Values.results | default nil)) | nindent 10 }}
         - name: shm
           emptyDir: {medium: Memory}
-      {{- with .Values.nodeSelector }}
+      {{- with $nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}
       {{- end }}
       {{- with .Values.tolerations }}

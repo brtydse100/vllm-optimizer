@@ -1,24 +1,27 @@
-# Run on Kubernetes
+# Run on OpenShift AI or Kubernetes
 
 The Helm chart in `charts/vllm-optimizer` runs one experiment as a Job. It uses
 a stock vLLM image and installs the optimizer when the pod starts, so upgrading
-the optimizer never requires a new image.
+the optimizer never requires a new image. The pod runs without root, as
+OpenShift requires by default.
 
 !!! warning "Hardware validation pending"
     Chart rendering and the default experiment are tested. A run on a real GPU
     cluster has not been recorded yet.
 
-You need a cluster with the NVIDIA device plugin, a volume for models, and a
-volume for results. The pod needs access to PyPI or a private package index.
+You need the NVIDIA GPU Operator, a volume for results, and access to PyPI or a
+private package index. The model cache also needs OpenShift AI 3.4 or newer.
 
 ## Install
 
-Create `my-values.yaml`, or start from the complete
-[`values-example.yaml`](https://github.com/brtydse100/vllm-optimizer/blob/main/charts/vllm-optimizer/values-example.yaml):
+Start from the complete
+[`values-example.yaml`](https://github.com/brtydse100/vllm-optimizer/blob/main/charts/vllm-optimizer/values-example.yaml),
+or create `my-values.yaml`:
 
 ```yaml
-models:
-  persistentVolumeClaim: {claimName: models}
+gpuType: NVIDIA-H100-80GB-HBM3
+modelCache:
+  uri: hf://Qwen/Qwen3-0.6B
 results:
   persistentVolumeClaim: {claimName: results}
 ```
@@ -28,27 +31,69 @@ From a repository checkout, pass your own [experiment](configuration.md):
 ```bash
 helm install tuning charts/vllm-optimizer -f my-values.yaml \
   --set-file experiment=experiment.yaml
-kubectl logs -f job/tuning-1
+oc logs -f job/tuning-1
 ```
 
-In the experiment, use `output_dir: /results` and a model path under `/models`.
+In the experiment, use `output_dir: /results` and `server.model: /tmp/model`.
 Reports are written to `/results/NAME/RUN_ID` on the results volume.
 
-## Cache models
+## Choose the GPU node type
 
-The models volume can already hold your model, or the chart can fill it from
-Hugging Face:
+`gpuType` must equal the node's `nvidia.com/gpu.product` label. A short name
+such as `H100` does not match. List the exact names in your cluster:
 
-```yaml
-modelCache:
-  - Qwen/Qwen3-0.6B
+```bash
+oc get nodes -L nvidia.com/gpu.product,kserve/localmodel
 ```
 
-Each model is downloaded to `/models/ORG/NAME` before the experiment starts, so
-set `server.model: /models/Qwen/Qwen3-0.6B`. Later runs reuse the files, but
-still contact Hugging Face to check for updates; remove the entry to run
-offline. The volume must be writable. For gated models, add `HF_TOKEN` to `env`
-from a Secret.
+## Use the OpenShift AI model cache
+
+OpenShift AI keeps a copy of the model on the disk of every cache node. With
+`modelCache.uri`, the pod only runs on such a node and reads that node's copy.
+
+1. A cluster administrator enables the cache in the `DataScienceCluster`, on
+   nodes that include your `gpuType`:
+
+    ```yaml
+    spec:
+      components:
+        kserve:
+          modelCache:
+            managementState: Managed
+            cacheSize: 500Gi
+            nodeSelector:
+              matchLabels:
+                nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+    ```
+
+2. Cache the model and wait until all copies are available:
+
+    ```yaml
+    apiVersion: serving.kserve.io/v1alpha1
+    kind: LocalModelCache
+    metadata:
+      name: qwen3-0-6b
+    spec:
+      sourceModelUri: hf://Qwen/Qwen3-0.6B
+      modelSize: 2Gi
+      nodeGroups: [workers]
+    ```
+
+    ```bash
+    oc get localmodelcache qwen3-0-6b -o jsonpath='{.status.copies}'
+    ```
+
+3. Set `modelCache.uri` to exactly the same `sourceModelUri`.
+
+OpenShift AI creates cache volumes only for InferenceServices, so the chart adds
+its own read-only PersistentVolume over `/var/lib/kserve/models`. Installing it
+therefore needs permission to create PersistentVolumes. Uninstalling the chart
+leaves the cached model in place. If the experiment reports that
+`server.model` is not a directory, the model is not cached on that node yet or
+the URI differs.
+
+Without OpenShift AI, set `models` to a volume that holds the model and use a
+path under `/models`.
 
 ## Change something
 
@@ -56,10 +101,11 @@ from a Secret.
 | --- | --- |
 | Optimizer version or extra packages | `packages` |
 | Search space, benchmark, and vLLM flags | `experiment` |
-| Models to download and reuse | `modelCache` |
+| Model source | `modelCache.uri` or `models` |
 | vLLM version | `image` |
 | Private index or secret keys | `env` |
-| GPU count and placement | `resources`, `nodeSelector`, `tolerations` |
+| GPU node type | `gpuType` |
+| GPU count and other placement | `resources`, `nodeSelector`, `tolerations` |
 
 Apply the change with `helm upgrade` and the same options. Each upgrade starts
 a new Job named `RELEASE-REVISION` and deletes the previous one, **stopping it
