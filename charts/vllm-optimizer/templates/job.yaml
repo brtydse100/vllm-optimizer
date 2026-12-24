@@ -13,6 +13,22 @@ spec:
       enableServiceLinks: false
       # Reaps orphaned vLLM workers, which would otherwise stall trial shutdown.
       shareProcessNamespace: true
+      {{- with .Values.modelCache }}
+      initContainers:
+        - name: model-cache
+          image: {{ $.Values.image | quote }}
+          command:
+            - /bin/sh
+            - -c
+            - for model; do hf download "$model" --local-dir "/models/$model" || exit 1; done
+            - sh
+          args: {{ toJson . }}
+          {{- with $.Values.env }}
+          env: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - {name: models, mountPath: /models}
+      {{- end }}
       containers:
         - name: vllm-optimizer
           image: {{ .Values.image | quote }}

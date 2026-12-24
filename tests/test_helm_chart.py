@@ -35,10 +35,10 @@ def _pod(rendered: dict[str, Any]) -> dict[str, Any]:
     return rendered["Job"]["spec"]["template"]["spec"]
 
 
-def _validate(rendered: dict[str, Any], tmp_path: Path) -> Any:
-    (tmp_path / "opt-125m").mkdir()
-    for name, text in rendered["ConfigMap"]["data"].items():
-        (tmp_path / name).write_text(text.replace("/models/", f"{tmp_path}/"), encoding="utf-8")
+def _validate(rendered: dict[str, Any], tmp_path: Path, model: str = "opt-125m") -> Any:
+    (tmp_path / model).mkdir(parents=True)
+    text = rendered["ConfigMap"]["data"]["experiment.yaml"].replace("/models/", f"{tmp_path}/")
+    (tmp_path / "experiment.yaml").write_text(text, encoding="utf-8")
     config = load_config(tmp_path / "experiment.yaml")
     Orchestrator(config).validate()
     return config
@@ -53,12 +53,22 @@ def test_default_experiment_is_valid_and_saved_to_the_results_volume(tmp_path: P
     assert volumes["models"]["persistentVolumeClaim"]["claimName"] == "my-models"
 
 
-def test_native_vllm_config_is_mounted_beside_the_experiment(tmp_path: Path) -> None:
-    default = yaml.safe_load((CHART / "values.yaml").read_text(encoding="utf-8"))["experiment"]
-    experiment = default.replace("model: /models/opt-125m", "config: ./vllm-config.yaml")
-    native = "model: /models/opt-125m\nmax-model-len: 1000000\n"
-    config = _validate(_render(tmp_path, yaml.safe_dump({"experiment": experiment, "vllmConfig": native})), tmp_path)
-    assert config.external_server_config["max-model-len"] == 1000000
+def test_example_values_cache_the_model_the_experiment_uses(tmp_path: Path) -> None:
+    rendered = _render(tmp_path, "", "-f", str(CHART / "values-example.yaml"))
+    model = _pod(rendered)["initContainers"][0]["args"][0]
+    config = _validate(rendered, tmp_path, model)
+    assert config.server["model"] == str(tmp_path / model)
+
+
+def test_model_cache_is_optional_and_only_its_download_can_write(tmp_path: Path) -> None:
+    assert "initContainers" not in _pod(_render(tmp_path))
+    pod = _pod(_render(tmp_path, "modelCache: [org/first, org/second]\nenv: [{name: HF_TOKEN, value: mock}]\n"))
+    download = pod["initContainers"][0]
+    assert download["args"] == ["org/first", "org/second"]
+    assert download["env"][0]["name"] == "HF_TOKEN"
+    assert download["volumeMounts"] == [{"name": "models", "mountPath": "/models"}]
+    mounts = {mount["name"]: mount for mount in pod["containers"][0]["volumeMounts"]}
+    assert mounts["models"]["readOnly"] is True
 
 
 def test_packages_are_passed_as_arguments_and_replaceable(tmp_path: Path) -> None:

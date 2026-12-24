@@ -8,13 +8,19 @@ packages:
   - guidellm>=0.8.1,<0.10
 
 # Required volume sources, written as in a pod spec.
-models: # mounted read-only at /models
+models: # mounted at /models, read-only for the experiment
 #  persistentVolumeClaim: {claimName: models}
 results: # mounted at /results; use {emptyDir: {}} only for throwaway runs
 #  persistentVolumeClaim: {claimName: results}
 
-# Complete experiment file. A string, so overriding it replaces it as a whole.
-# Or keep it in its own file: --set-file experiment=experiment.yaml
+# Optional Hugging Face models to download into the models volume, for example
+# [Qwen/Qwen3-0.6B]. Later runs reuse the files. In the experiment, set
+# `server.model: /models/Qwen/Qwen3-0.6B`. Gated models need HF_TOKEN in `env`.
+modelCache: []
+
+# Complete experiment file, with the vLLM settings under `server` and `tune`.
+# A string, so overriding it replaces it as a whole. Or keep it in its own file:
+# --set-file experiment=experiment.yaml
 experiment: |
   experiment:
     name: first-run
@@ -43,10 +49,6 @@ experiment: |
     trials: 2
   timeouts:
     benchmark: 20m
-
-# Optional native vLLM config. Use it with `server.config: ./vllm-config.yaml`
-# in the experiment, or --set-file vllmConfig=vllm-config.yaml
-vllmConfig: ""
 
 # Container environment, for example a private package index or secret keys.
 env: []

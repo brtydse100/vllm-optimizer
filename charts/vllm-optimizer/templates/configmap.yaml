@@ -5,7 +5,3 @@ metadata:
 data:
   experiment.yaml: |
     {{- required "experiment is required" .Values.experiment | nindent 4 }}
-  {{- with .Values.vllmConfig }}
-  vllm-config.yaml: |
-    {{- . | nindent 4 }}
-  {{- end }}

@@ -8,13 +8,13 @@ the optimizer never requires a new image.
     Chart rendering and the default experiment are tested. A run on a real GPU
     cluster has not been recorded yet.
 
-You need a cluster with the NVIDIA device plugin, a volume that already holds
-the model (models are not downloaded), and a volume for results. The pod needs
-access to PyPI or a private package index.
+You need a cluster with the NVIDIA device plugin, a volume for models, and a
+volume for results. The pod needs access to PyPI or a private package index.
 
 ## Install
 
-Create `my-values.yaml`:
+Create `my-values.yaml`, or start from the complete
+[`values-example.yaml`](https://github.com/brtydse100/vllm-optimizer/blob/main/charts/vllm-optimizer/values-example.yaml):
 
 ```yaml
 models:
@@ -34,13 +34,29 @@ kubectl logs -f job/tuning-1
 In the experiment, use `output_dir: /results` and a model path under `/models`.
 Reports are written to `/results/NAME/RUN_ID` on the results volume.
 
+## Cache models
+
+The models volume can already hold your model, or the chart can fill it from
+Hugging Face:
+
+```yaml
+modelCache:
+  - Qwen/Qwen3-0.6B
+```
+
+Each model is downloaded to `/models/ORG/NAME` before the experiment starts, so
+set `server.model: /models/Qwen/Qwen3-0.6B`. Later runs reuse the files, but
+still contact Hugging Face to check for updates; remove the entry to run
+offline. The volume must be writable. For gated models, add `HF_TOKEN` to `env`
+from a Secret.
+
 ## Change something
 
 | Change | Value |
 | --- | --- |
 | Optimizer version or extra packages | `packages` |
 | Search space, benchmark, and vLLM flags | `experiment` |
-| Native vLLM config file | `vllmConfig`, with `server.config: ./vllm-config.yaml` in the experiment |
+| Models to download and reuse | `modelCache` |
 | vLLM version | `image` |
 | Private index or secret keys | `env` |
 | GPU count and placement | `resources`, `nodeSelector`, `tolerations` |
@@ -52,5 +68,5 @@ retried automatically.
 
 Overriding `packages` replaces the whole list. Keep `guidellm` unless every
 workload uses `engine: vllm`, and avoid `vllm-optimizer[runtime]`, which can
-replace the image's vLLM. Keep secrets out of `experiment` and `vllmConfig`:
-they are stored in a ConfigMap. Reference a Secret from `env` instead.
+replace the image's vLLM. Keep secrets out of `experiment`: it is
+stored in a ConfigMap. Reference a Secret from `env` instead.
