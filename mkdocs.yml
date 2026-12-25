@@ -44,6 +44,7 @@ nav:
           - Backend comparison: guides/benchmarks/backend-comparison.md
       - Search and scoring: guides/search-and-scoring.md
       - Parallel trials: guides/parallel-trials.md
+      - Glossary: guides/glossary.md
   - Results:
       - Reports: guides/reports.md
       - Real GPU examples:
