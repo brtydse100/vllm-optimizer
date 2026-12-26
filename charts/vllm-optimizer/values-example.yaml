@@ -1,0 +1,67 @@
+# Example with mock values. Copy it and replace the names with your own.
+image: vllm/vllm-openai:v0.35.0
+
+packages:
+  - vllm-optimizer==0.1.0a25
+  - guidellm>=0.8.1,<0.10
+
+# Downloaded on the first run only; later runs reuse the copy on the node.
+modelCache:
+  uri: hf://Qwen/Qwen3-0.6B
+  create: {modelSize: 2Gi}
+results:
+  persistentVolumeClaim: {claimName: example-results}
+
+gpuType: NVIDIA-H100-80GB-HBM3
+queue: example-queue
+
+experiment: |
+  experiment:
+    name: example-chat
+    output_dir: /results
+    seed: 42
+  server:
+    model: /tmp/model
+    max-model-len: 4096
+    enable-prefix-caching: true
+  tune:
+    max-num-seqs:
+      values: [32, 64, 128]
+    max-num-batched-tokens:
+      min: 4096
+      max: 16384
+      step: 4096
+  benchmark:
+    repeats: 4
+    runs:
+      - name: concurrent-chat
+        request_format: /v1/chat/completions
+        profile:
+          kind: concurrent
+          streams: [4, 16]
+        constraints:
+          - kind: max_requests
+            count: 200
+        data:
+          - kind: synthetic_text
+            prompt_tokens: 512
+            output_tokens: 128
+  optimization:
+    maximize: output_tokens_per_second
+    sampler: tpe
+    trials: 8
+  timeouts:
+    startup: 15m
+    benchmark: 20m
+
+env:
+  - name: PIP_INDEX_URL
+    valueFrom:
+      secretKeyRef: {name: example-package-index, key: url}
+
+resources:
+  limits:
+    nvidia.com/gpu: 1
+
+tolerations:
+  - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}

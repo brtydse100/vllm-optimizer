@@ -1,0 +1,30 @@
+{{- if .Values.modelCache.uri }}
+# OpenShift AI creates cache volumes only for InferenceServices, so the chart
+# adds its own read-only view of the same node directory.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-model-cache
+spec:
+  capacity: {storage: 1Gi} # nominal; not enforced for hostPath
+  accessModes: [ReadOnlyMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef: {namespace: {{ .Release.Namespace }}, name: {{ .Release.Name }}-model-cache}
+  hostPath: {path: /var/lib/kserve/models, type: Directory}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - {key: kserve/localmodel, operator: In, values: [worker]}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-model-cache
+spec:
+  accessModes: [ReadOnlyMany]
+  resources: {requests: {storage: 1Gi}}
+  storageClassName: ""
+  volumeName: {{ .Release.Namespace }}-{{ .Release.Name }}-model-cache
+{{- end }}

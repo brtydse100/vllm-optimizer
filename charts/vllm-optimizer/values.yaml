@@ -1,0 +1,76 @@
+# Supplies vLLM and CUDA. The optimizer is not baked in; see `packages`.
+image: vllm/vllm-openai:v0.35.0
+
+# Installed when the pod starts. To upgrade the optimizer, change its version here.
+# Avoid the [runtime] extra: it can replace the image's own vLLM.
+packages:
+  - vllm-optimizer==0.1.0a25
+  - guidellm>=0.8.1,<0.10
+
+# Model source: set `modelCache.uri` or `models`.
+# OpenShift AI model cache: the `sourceModelUri` of a LocalModelCache, for
+# example hf://Qwen/Qwen3-0.6B. The pod runs on a node that holds the cache
+# and reads it from that node's disk. Set `server.model: /tmp/model`.
+modelCache:
+  uri: ""
+  # Set to create the LocalModelCache if no cache has this URI. It is downloaded
+  # once and kept after uninstall. Takes any LocalModelCache spec field, such as
+  # {modelSize: 40Gi, serviceAccountName: s3-reader}
+  create: {}
+# Or any volume source, written as in a pod spec, mounted read-only at /models.
+models: {}
+#  persistentVolumeClaim: {claimName: models}
+
+# Required volume source for reports, mounted at /results.
+# Use {emptyDir: {}} only for throwaway runs.
+results: {}
+#  persistentVolumeClaim: {claimName: results}
+
+# GPU node type: the exact `nvidia.com/gpu.product` node label. List yours with
+# oc get nodes -L nvidia.com/gpu.product
+gpuType: ""
+
+# Kueue LocalQueue name, for OpenShift AI projects managed by Kueue.
+queue: ""
+
+# Complete experiment file, with the vLLM settings under `server` and `tune`.
+# A string, so overriding it replaces it as a whole. Or keep it in its own file:
+# --set-file experiment=experiment.yaml
+experiment: |
+  experiment:
+    name: first-run
+    output_dir: /results
+  server:
+    model: /models/opt-125m
+  tune:
+    max-num-seqs:
+      values: [8, 16]
+  benchmark:
+    runs:
+      - name: throughput
+        profile:
+          kind: throughput
+          max_concurrency: 16
+        constraints:
+          - kind: max_requests
+            count: 10
+        data:
+          - kind: synthetic_text
+            prompt_tokens: 32
+            output_tokens: 16
+  optimization:
+    maximize: output_tokens_per_second
+    sampler: tpe
+    trials: 2
+  timeouts:
+    benchmark: 20m
+
+# Container environment, for example a private package index or secret keys.
+env: []
+
+resources:
+  limits:
+    nvidia.com/gpu: 1
+
+nodeSelector: {}
+tolerations: []

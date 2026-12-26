@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+data:
+  experiment.yaml: |
+    {{- required "experiment is required" .Values.experiment | nindent 4 }}
+  {{- if .Values.modelCache.create }}
+  wait_for_cache.py: |
+    {{- .Files.Get "files/wait_for_cache.py" | nindent 4 }}
+  {{- end }}

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: vllm-optimizer
+description: Run a vLLM Optimizer experiment as a Kubernetes Job on a stock vLLM image
+type: application
+version: 0.1.0
