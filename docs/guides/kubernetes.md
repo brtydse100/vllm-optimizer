@@ -22,6 +22,7 @@ or create `my-values.yaml`:
 gpuType: NVIDIA-H100-80GB-HBM3
 modelCache:
   uri: hf://Qwen/Qwen3-0.6B
+  create: {modelSize: 2Gi} # downloaded on the first run only
 results:
   persistentVolumeClaim: {claimName: results}
 ```
@@ -66,29 +67,48 @@ OpenShift AI keeps a copy of the model on the disk of every cache node. With
                 nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
     ```
 
-2. Cache the model and wait until all copies are available:
+2. Let the chart create the cache if it does not exist yet:
 
     ```yaml
-    apiVersion: serving.kserve.io/v1alpha1
-    kind: LocalModelCache
-    metadata:
-      name: qwen3-0-6b
-    spec:
-      sourceModelUri: hf://Qwen/Qwen3-0.6B
-      modelSize: 2Gi
-      nodeGroups: [workers]
+    modelCache:
+      uri: hf://Qwen/Qwen3-0.6B
+      create: {modelSize: 2Gi}
     ```
 
-    ```bash
-    oc get localmodelcache qwen3-0-6b -o jsonpath='{.status.copies}'
-    ```
+The weights are downloaded once. The first pod checks the experiment file, then
+waits until its node has the complete model, holding its GPU meanwhile. Every
+later install or upgrade with the same `uri` reuses the copy on the node, so
+fixing a mistake does not download the model again. A cache that already exists
+for this `uri` is reused, whoever created it.
 
-3. Set `modelCache.uri` to exactly the same `sourceModelUri`.
+`create` accepts any `LocalModelCache` field, such as `serviceAccountName` or
+`storage` for credentials, which must exist in the namespace where OpenShift AI
+runs its download jobs. `uri` can be any source OpenShift AI supports:
+
+| Source | `uri` | OpenShift AI |
+| --- | --- | --- |
+| Hugging Face | `hf://org/model` | 3.4+ |
+| S3 or compatible | `s3://bucket/path/to/model` | 3.4+ |
+| Google Cloud Storage | `gs://bucket/path/to/model` | 3.4+ |
+| Azure Blob | `https://ACCOUNT.blob.core.windows.net/container/path` | 3.4+ |
+| Container image | `oci://registry/image:tag` | 3.6+ |
+
+The path must directly contain `config.json` and the weights.
+
+The cache stays after `helm uninstall`. To free the disk space, delete it:
+
+```bash
+oc get localmodelcaches
+oc delete localmodelcache NAME
+```
+
+To use a cache that an administrator manages, leave `create` empty and wait
+until its `status.copies` shows every copy available before installing.
 
 OpenShift AI creates cache volumes only for InferenceServices, so the chart adds
 its own read-only PersistentVolume over `/var/lib/kserve/models`. Installing it
-therefore needs permission to create PersistentVolumes. Uninstalling the chart
-leaves the cached model in place. If the experiment reports that
+therefore needs permission to create PersistentVolumes, and `create` also needs
+it for LocalModelCaches and ClusterRoles. If the experiment reports that
 `server.model` is not a directory, the model is not cached on that node yet or
 the URI differs.
 
@@ -101,7 +121,7 @@ path under `/models`.
 | --- | --- |
 | Optimizer version or extra packages | `packages` |
 | Search space, benchmark, and vLLM flags | `experiment` |
-| Model source | `modelCache.uri` or `models` |
+| Model source | `modelCache` or `models` |
 | vLLM version | `image` |
 | Private index or secret keys | `env` |
 | GPU node type | `gpuType` |

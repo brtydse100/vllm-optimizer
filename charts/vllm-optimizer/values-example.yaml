@@ -5,9 +5,10 @@ packages:
   - vllm-optimizer==0.1.0a25
   - guidellm>=0.8.1,<0.10
 
-# Must match the sourceModelUri of an existing LocalModelCache.
+# Downloaded on the first run only; later runs reuse the copy on the node.
 modelCache:
   uri: hf://Qwen/Qwen3-0.6B
+  create: {modelSize: 2Gi}
 results:
   persistentVolumeClaim: {claimName: example-results}
 

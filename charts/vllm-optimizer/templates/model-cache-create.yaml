@@ -1,0 +1,46 @@
+{{- with .Values.modelCache.create }}
+{{- $uri := required "modelCache.create needs modelCache.uri" $.Values.modelCache.uri }}
+{{- $_ := required "modelCache.create needs modelSize" .modelSize }}
+{{- $reuse := false }}
+{{- range (lookup "serving.kserve.io/v1alpha1" "LocalModelCache" "" "").items }}
+  {{- $owner := .metadata.annotations | default dict }}
+  {{- $ours := and (eq (get $owner "meta.helm.sh/release-name") $.Release.Name) (eq (get $owner "meta.helm.sh/release-namespace") $.Release.Namespace) }}
+  {{- if and (eq .spec.sourceModelUri $uri) (not $ours) }}{{ $reuse = true }}{{ end }}
+{{- end }}
+{{- if not $reuse }}
+apiVersion: serving.kserve.io/v1alpha1
+kind: LocalModelCache
+metadata:
+  name: vllm-optimizer-{{ sha256sum $uri | trunc 16 }}
+  annotations:
+    # Deleting the cache deletes the weights, so only an explicit delete may.
+    helm.sh/resource-policy: keep
+spec:
+  sourceModelUri: {{ quote $uri }}
+  {{- merge dict . (dict "nodeGroups" (list "workers")) | toYaml | nindent 2 }}
+---
+{{- end }}
+# Lets the pod see when the download on its node has finished.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $.Release.Name }}-model-cache
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $.Release.Namespace }}-{{ $.Release.Name }}-model-cache
+rules:
+  - {apiGroups: [serving.kserve.io], resources: [localmodelcaches], verbs: [list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $.Release.Namespace }}-{{ $.Release.Name }}-model-cache
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $.Release.Namespace }}-{{ $.Release.Name }}-model-cache
+subjects:
+  - {kind: ServiceAccount, name: {{ $.Release.Name }}-model-cache, namespace: {{ $.Release.Namespace }}}
+{{- end }}

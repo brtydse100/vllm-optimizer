@@ -8,11 +8,15 @@ packages:
   - guidellm>=0.8.1,<0.10
 
 # Model source: set `modelCache.uri` or `models`.
-# OpenShift AI model cache: the `sourceModelUri` of an existing LocalModelCache,
-# for example hf://Qwen/Qwen3-0.6B. The pod runs on a node that holds the cache
+# OpenShift AI model cache: the `sourceModelUri` of a LocalModelCache, for
+# example hf://Qwen/Qwen3-0.6B. The pod runs on a node that holds the cache
 # and reads it from that node's disk. Set `server.model: /tmp/model`.
 modelCache:
   uri: ""
+  # Set to create the LocalModelCache if no cache has this URI. It is downloaded
+  # once and kept after uninstall. Takes any LocalModelCache spec field, such as
+  # {modelSize: 40Gi, serviceAccountName: s3-reader}
+  create: {}
 # Or any volume source, written as in a pod spec, mounted read-only at /models.
 models: {}
 #  persistentVolumeClaim: {claimName: models}

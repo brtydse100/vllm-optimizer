@@ -1,4 +1,5 @@
 {{- $cache := .Values.modelCache.uri }}
+{{- $create := .Values.modelCache.create }}
 {{- $nodeSelector := deepCopy .Values.nodeSelector }}
 {{- with .Values.gpuType }}{{ $_ := set $nodeSelector "nvidia.com/gpu.product" . }}{{ end }}
 apiVersion: batch/v1
@@ -14,7 +15,11 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      {{- if $create }}
+      serviceAccountName: {{ .Release.Name }}-model-cache
+      {{- else }}
       automountServiceAccountToken: false
+      {{- end }}
       # A Service named "vllm" would otherwise inject a conflicting VLLM_PORT.
       enableServiceLinks: false
       # Reaps orphaned vLLM workers, which would otherwise stall trial shutdown.
@@ -29,6 +34,13 @@ spec:
               set -e
               python3 -m pip install --user --no-cache-dir "$@"
               export PATH="$HOME/.local/bin:$PATH"
+              {{- if $create }}
+              # Catch experiment mistakes before waiting for the first download.
+              mkdir /tmp/model
+              vllm-opt validate --config /config/experiment.yaml
+              rmdir /tmp/model
+              python3 /config/wait_for_cache.py
+              {{- end }}
               {{- with $cache }}
               # KServe names each cached model by a hash of its URI.
               ln -sfn /model-cache/models/{{ sha256sum . | trunc 16 }} /tmp/model
@@ -40,6 +52,10 @@ spec:
             # OpenShift assigns a random user with no home directory or name.
             - {name: HOME, value: /tmp}
             - {name: USER, value: vllm}
+            {{- if $create }}
+            - {name: MODEL_URI, value: {{ quote $cache }}}
+            - {name: NODE_NAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}
+            {{- end }}
             {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
