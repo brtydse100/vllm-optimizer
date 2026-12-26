@@ -47,7 +47,8 @@ One measured execution of a named benchmark against a trial server.
 `benchmark.repeats` sets how many measured repeats run (default four), and
 `benchmark.warmup_repeats` adds discarded warmups that are not counted. A
 trial needs at least `benchmark.min_repeats` eligible repeats for every named
-benchmark; fixed-repeat runs require all of them. Scores average eligible
+benchmark; by default, that is all of them up to four, or two with
+`adaptive_repeats`. Scores average eligible
 repeats, and confidence intervals and drift checks use those measurements.
 See [Repeats and errors](benchmarks/benchmark-repeats.md).
 
