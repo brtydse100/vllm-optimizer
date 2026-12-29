@@ -5,7 +5,7 @@ with NVIDIA GPUs. This page records dated evidence rather than promising that
 every vLLM/CUDA combination works.
 
 The runtime extra targets stable vLLM **0.35.x** (`>=0.35,<0.36`) and GuideLLM
-`>=0.8.1,<0.10` (0.9.x is current). See the
+**0.9.x** (`>=0.9,<0.10`). See the
 [vLLM release notes](https://github.com/vllm-project/vllm/releases/tag/v0.35.0)
 and [GuideLLM release notes](https://github.com/vllm-project/guidellm/releases/tag/v0.9.0).
 This runtime pair passed the RTX 3080/WSL2 backend check recorded below;
