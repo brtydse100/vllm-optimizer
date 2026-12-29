@@ -1,6 +1,6 @@
 """vLLM Optimizer package."""
 
-__version__ = "0.1.0a25"
+__version__ = "0.1.0a26"
 
 from .orchestrator import Orchestrator, RunOutcome
 

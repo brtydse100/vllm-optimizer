@@ -1,5 +1,18 @@
 # Release notes
 
+## v0.1.0a26 — GuideLLM 0.9 minimum
+
+- Require GuideLLM 0.9.x in the runtime extra (`>=0.9,<0.10`), so upgrading an
+  existing environment no longer keeps GuideLLM 0.8.1.
+- This release was not benchmarked on a GPU; the maintainer waived that check
+  for this version only because the GPU host was unavailable.
+- Bump package/runtime versions from `0.1.0a25` to `0.1.0a26`; the release
+  attaches a wheel, source archive, and SBOM. After publication, install with
+  `pip install "vllm-optimizer==0.1.0a26"` or
+  `pip install "vllm-optimizer[runtime]==0.1.0a26"` on Linux/WSL.
+
+See [release details](docs/project/releases/v0.1.0a26.md).
+
 ## v0.1.0a25 — Dotted server arguments
 
 - Keep the field name of dotted server arguments as written, for example
